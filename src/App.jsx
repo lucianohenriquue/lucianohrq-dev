@@ -1,47 +1,165 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CONTENT, LINKS, STACK_ITEMS } from './data/portfolio';
+import HeroConsole from './components/HeroConsole';
+import ProjectVisual from './components/ProjectVisual';
+import StackDiagram from './components/StackDiagram';
+import {
+  ArrowUpRightIcon,
+  CheckIcon,
+  CopyIcon,
+  MoonIcon,
+  SunIcon,
+  TechBadgeIcon,
+} from './components/TechIcons';
+import {
+  useActiveSection,
+  useScrollPresence,
+  useSectionProgress,
+} from './hooks/useMotion';
 
-function SunIcon() {
+const SECTION_IDS = ['about', 'stack', 'journey', 'projects', 'certs', 'goals', 'contact'];
+
+const PROJECT_CATEGORY = {
+  '01': 'gamedev',
+  '02': 'gamedev',
+  '03': 'auto',
+  '04': 'ai',
+  '05': 'ai',
+};
+
+const STACK_CATEGORY_MAP = {
+  Python: 'core',
+  'C#': 'core',
+  '.NET': 'core',
+  GDScript: 'gamedev',
+  'Java / JDK': 'core',
+  JavaScript: 'web',
+  'Node.js': 'web',
+  'Godot 4': 'gamedev',
+  Blender: 'gamedev',
+  AccuRig: 'gamedev',
+  Aseprite: 'gamedev',
+  Meshy: 'gamedev',
+  Figma: 'web',
+  Hyperframes: 'gamedev',
+  Git: 'web',
+  'GitHub + GitHub CLI': 'web',
+  Obsidian: 'core',
+  Maestri: 'core',
+  MCPs: 'core',
+  Context7: 'core',
+  Playwright: 'web',
+  Vercel: 'web',
+  PostgreSQL: 'core',
+  Supabase: 'web',
+  xUnit: 'core',
+  Ghidra: 'core',
+};
+
+const FILTER_LABELS = {
+  pt: {
+    projects: [
+      { id: 'all', label: 'Todos' },
+      { id: 'ai', label: 'IA & Dados' },
+      { id: 'gamedev', label: 'Game Dev' },
+      { id: 'auto', label: 'Automação' },
+    ],
+    stack: [
+      { id: 'all', label: 'Todas' },
+      { id: 'core', label: 'IA, Dados & Core' },
+      { id: 'gamedev', label: 'Game Dev & 3D' },
+      { id: 'web', label: 'Web & Infra' },
+    ],
+  },
+  en: {
+    projects: [
+      { id: 'all', label: 'All' },
+      { id: 'ai', label: 'AI & Data' },
+      { id: 'gamedev', label: 'Game Dev' },
+      { id: 'auto', label: 'Automation' },
+    ],
+    stack: [
+      { id: 'all', label: 'All' },
+      { id: 'core', label: 'AI, Data & Core' },
+      { id: 'gamedev', label: 'Game Dev & 3D' },
+      { id: 'web', label: 'Web & Infra' },
+    ],
+  },
+};
+
+function RevealBlock({
+  as: Tag = 'div',
+  variant = 'text',
+  delay = 0,
+  className = '',
+  children,
+  ...rest
+}) {
+  const [ref, visible] = useScrollPresence();
   return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
+    <Tag
+      ref={ref}
+      data-reveal={variant}
+      data-visible={visible ? 'true' : 'false'}
+      className={`reveal-block ${className}`.trim()}
+      style={{ '--r-delay': `${delay}ms` }}
+      {...rest}
     >
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2" />
-      <path d="M12 20v2" />
-      <path d="m4.93 4.93 1.41 1.41" />
-      <path d="m17.66 17.66 1.41 1.41" />
-      <path d="M2 12h2" />
-      <path d="M20 12h2" />
-      <path d="m6.34 17.66-1.41 1.41" />
-      <path d="m19.07 4.93-1.41 1.41" />
-    </svg>
+      {children}
+    </Tag>
   );
 }
 
-function MoonIcon() {
+function SlidingTabs({ items, activeId, onChange, ariaLabel }) {
+  const btnRefs = useRef([]);
+  const [pill, setPill] = useState({ width: 0, x: 0, ready: false });
+  const activeIdx = Math.max(
+    0,
+    items.findIndex((it) => it.id === activeId)
+  );
+
+  useLayoutEffect(() => {
+    const el = btnRefs.current[activeIdx];
+    if (!el) return;
+    setPill({ width: el.offsetWidth, x: el.offsetLeft, ready: true });
+  }, [activeIdx, items]);
+
+  useEffect(() => {
+    const onResize = () => {
+      const el = btnRefs.current[activeIdx];
+      if (!el) return;
+      setPill({ width: el.offsetWidth, x: el.offsetLeft, ready: true });
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [activeIdx]);
+
   return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-    </svg>
+    <div className="filter-tabs" role="tablist" aria-label={ariaLabel}>
+      <span
+        className={`filter-pill${pill.ready ? ' is-ready' : ''}`}
+        style={{
+          width: `${pill.width}px`,
+          transform: `translateX(${pill.x}px)`,
+        }}
+        aria-hidden="true"
+      />
+      {items.map((item, idx) => (
+        <button
+          key={item.id}
+          ref={(el) => {
+            btnRefs.current[idx] = el;
+          }}
+          type="button"
+          role="tab"
+          aria-selected={item.id === activeId}
+          className={`filter-tab-btn${item.id === activeId ? ' is-active' : ''}`}
+          onClick={() => onChange(item.id)}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -66,7 +184,24 @@ export default function App() {
     return 'pt';
   });
 
+  const [entered, setEntered] = useState(false);
+  const [projectFilter, setProjectFilter] = useState('all');
+  const [stackFilter, setStackFilter] = useState('all');
+  const [copiedContact, setCopiedContact] = useState(false);
+
+  const heroRef = useRef(null);
+  const aboutRef = useRef(null);
+  const journeyRef = useRef(null);
+
   const copy = CONTENT[lang];
+  const activeSection = useActiveSection(SECTION_IDS);
+  const aboutProgress = useSectionProgress(aboutRef);
+  const journeyProgress = useSectionProgress(journeyRef);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setEntered(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -90,8 +225,73 @@ export default function App() {
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   const toggleLang = () => setLang((prev) => (prev === 'pt' ? 'en' : 'pt'));
 
+  const handleHeroPointerMove = (e) => {
+    const el = heroRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    el.style.setProperty('--mx', `${x.toFixed(1)}%`);
+    el.style.setProperty('--my', `${y.toFixed(1)}%`);
+  };
+
+  const handleCopyContact = async () => {
+    try {
+      await navigator.clipboard.writeText(LINKS.email);
+      setCopiedContact(true);
+      setTimeout(() => setCopiedContact(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  // Palavras do H1 para a entrada linha/palavra com máscara (taste-skill motion.md)
+  const heroWords = useMemo(() => copy.hero.quote.split(' '), [copy.hero.quote]);
+
+  // Segmentos do Sobre tokenizados para o momento word-highlight no scroll
+  const aboutTokens = useMemo(() => {
+    const list = [];
+    copy.about.segments.forEach((seg, sIdx) => {
+      if (seg.type === 'hl' || seg.type === 'em') {
+        list.push({ key: `${sIdx}`, type: seg.type, value: seg.value });
+      } else {
+        const parts = seg.value.split(/(\s+)/);
+        parts.forEach((part, pIdx) => {
+          if (!part) return;
+          list.push({
+            key: `${sIdx}-${pIdx}`,
+            type: /^\s+$/.test(part) ? 'space' : 'text',
+            value: part,
+          });
+        });
+      }
+    });
+    return list;
+  }, [copy.about.segments]);
+
+  const litTokenCount = useMemo(() => {
+    const wordTokens = aboutTokens.filter((t) => t.type !== 'space').length;
+    const adjusted = Math.min(1, Math.max(0, (aboutProgress - 0.08) / 0.62));
+    return Math.round(adjusted * wordTokens);
+  }, [aboutTokens, aboutProgress]);
+
+  const filteredProjects = useMemo(() => {
+    if (projectFilter === 'all') return copy.projects.items;
+    return copy.projects.items.filter(
+      (item) => PROJECT_CATEGORY[item.num] === projectFilter
+    );
+  }, [copy.projects.items, projectFilter]);
+
+  const filteredStack = useMemo(() => {
+    const items = STACK_ITEMS[lang];
+    if (stackFilter === 'all') return items;
+    return items.filter((item) => STACK_CATEGORY_MAP[item] === stackFilter);
+  }, [lang, stackFilter]);
+
+  let wordCursor = 0;
+
   return (
-    <div id="app" className="app" data-theme={theme}>
+    <div id="app" className="app" data-theme={theme} data-motion="on">
       <header className="nav">
         <div className="wrap nav-inner">
           <a href="#top" className="brand">
@@ -100,24 +300,24 @@ export default function App() {
 
           <div className="nav-right">
             <nav className="nav-links" aria-label="Primary navigation">
-              <a href="#about" className="nav-link">
-                {copy.nav.about}
-              </a>
-              <a href="#journey" className="nav-link">
-                {copy.nav.journey}
-              </a>
-              <a href="#projects" className="nav-link">
-                {copy.nav.projects}
-              </a>
-              <a href="#certs" className="nav-link">
-                {copy.nav.certs}
-              </a>
-              <a href="#goals" className="nav-link">
-                {copy.nav.goals}
-              </a>
-              <a href="#contact" className="nav-link">
-                {copy.nav.contact}
-              </a>
+              {[
+                ['about', copy.nav.about],
+                ['stack', 'Stack'],
+                ['journey', copy.nav.journey],
+                ['projects', copy.nav.projects],
+                ['certs', copy.nav.certs],
+                ['goals', copy.nav.goals],
+                ['contact', copy.nav.contact],
+              ].map(([id, label]) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  className="nav-link"
+                  aria-current={activeSection === id ? 'page' : undefined}
+                >
+                  {label}
+                </a>
+              ))}
             </nav>
 
             <div className="nav-controls">
@@ -152,132 +352,227 @@ export default function App() {
       </header>
 
       <main>
-        {/* 1. Hero */}
-        <section id="top" className="section section-hero">
-          <div className="wrap hero-inner">
-            <p className="eyebrow">{copy.hero.eyebrow}</p>
-            <h1 className="display">{copy.hero.quote}</h1>
-            <p className="quote-sub">{copy.hero.quoteSub}</p>
-            <div className="accent-rule" aria-hidden="true" />
-            <p className="hero-summary">{copy.hero.summary}</p>
+        {/* 1. Hero (Split editorial + entrada com máscara de palavras + spotlight sutil) */}
+        <section
+          id="top"
+          ref={heroRef}
+          onPointerMove={handleHeroPointerMove}
+          className={`section section-hero${entered ? ' is-entered' : ''}`}
+          data-enter
+        >
+          <div className="hero-spotlight" aria-hidden="true" />
+          <div className="wrap hero-grid">
+            <div className="hero-col-text">
+              <p className="eyebrow hero-stagger" style={{ '--st': 0 }}>
+                {copy.hero.eyebrow}
+              </p>
 
-            <div className="cta-row">
-              <a
-                href={LINKS.gmailCompose}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary"
-              >
-                {copy.hero.ctaEmail}
-              </a>
-              <a
-                href={LINKS.cvPt}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn"
-              >
-                {copy.hero.ctaCvPt}
-              </a>
-              <a
-                href={LINKS.cvEn}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn"
-              >
-                {copy.hero.ctaCvEn}
-              </a>
+              <h1 className="display" aria-label={copy.hero.quote}>
+                {heroWords.map((word, idx) => (
+                  <span key={`${lang}-${idx}`} className="word-mask">
+                    <span
+                      className="word-inner"
+                      style={{ '--wi': idx }}
+                    >
+                      {word}
+                      {idx < heroWords.length - 1 ? '\u00A0' : ''}
+                    </span>
+                  </span>
+                ))}
+              </h1>
+
+              <p className="quote-sub hero-stagger" style={{ '--st': 1 }}>
+                {copy.hero.quoteSub}
+              </p>
+
+              <div className="accent-rule hero-stagger" style={{ '--st': 2 }} aria-hidden="true" />
+
+              <p className="hero-summary hero-stagger" style={{ '--st': 3 }}>
+                {copy.hero.summary}
+              </p>
+
+              <div className="cta-row hero-stagger" style={{ '--st': 4 }}>
+                <a
+                  href={LINKS.gmailCompose}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary"
+                >
+                  <span>{copy.hero.ctaEmail}</span>
+                  <ArrowUpRightIcon />
+                </a>
+                <a
+                  href={LINKS.cvPt}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn"
+                >
+                  {copy.hero.ctaCvPt}
+                </a>
+                <a
+                  href={LINKS.cvEn}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn"
+                >
+                  {copy.hero.ctaCvEn}
+                </a>
+              </div>
+
+              <div className="social-row hero-stagger" style={{ '--st': 5 }}>
+                <a
+                  href={LINKS.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="social-link"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRightIcon />
+                </a>
+                <a
+                  href={LINKS.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="social-link"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRightIcon />
+                </a>
+                <a
+                  href={LINKS.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="social-link"
+                >
+                  <span>Instagram</span>
+                  <ArrowUpRightIcon />
+                </a>
+              </div>
             </div>
 
-            <div className="social-row">
-              <a
-                href={LINKS.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="social-link"
-              >
-                GitHub ↗
-              </a>
-              <a
-                href={LINKS.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="social-link"
-              >
-                LinkedIn ↗
-              </a>
-              <a
-                href={LINKS.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="social-link"
-              >
-                Instagram ↗
-              </a>
+            <div className="hero-col-visual">
+              <HeroConsole lang={lang} email={LINKS.email} />
             </div>
           </div>
         </section>
 
-        {/* 2. About */}
-        <section id="about" className="section">
+        {/* 2. About (Momento 1: word-highlight no scroll) */}
+        <section id="about" ref={aboutRef} className="section section-alt">
           <div className="wrap">
-            <div className="section-head">
+            <RevealBlock className="section-head section-head-left">
               <p className="eyebrow">{copy.about.eyebrow}</p>
               <h2 className="heading">{copy.about.heading}</h2>
-            </div>
+            </RevealBlock>
 
-            <p className="about-lead">
-              {copy.about.segments.map((seg, idx) => {
-                if (seg.type === 'hl') {
+            <p className="about-lead about-highlight">
+              {aboutTokens.map((tok) => {
+                if (tok.type === 'space') {
+                  return <span key={tok.key}>{tok.value}</span>;
+                }
+                const isLit = wordCursor < litTokenCount;
+                wordCursor += 1;
+
+                if (tok.type === 'hl') {
                   return (
-                    <span key={idx} className="hl">
-                      {seg.value}
+                    <span
+                      key={tok.key}
+                      className={`hl wh-token${isLit ? ' is-lit' : ''}`}
+                    >
+                      {tok.value}
                     </span>
                   );
                 }
-                if (seg.type === 'em') {
-                  return <em key={idx}>{seg.value}</em>;
+                if (tok.type === 'em') {
+                  return (
+                    <em
+                      key={tok.key}
+                      className={`wh-token${isLit ? ' is-lit' : ''}`}
+                    >
+                      {tok.value}
+                    </em>
+                  );
                 }
-                return <span key={idx}>{seg.value}</span>;
+                return (
+                  <span
+                    key={tok.key}
+                    className={`wh-token${isLit ? ' is-lit' : ''}`}
+                  >
+                    {tok.value}
+                  </span>
+                );
               })}
             </p>
-            <p className="about-secondary">{copy.about.secondary}</p>
+
+            <RevealBlock as="p" className="about-secondary" delay={80}>
+              {copy.about.secondary}
+            </RevealBlock>
           </div>
         </section>
 
-        {/* 3. Stack & Tools */}
+        {/* 3. Stack & Tools (Diagrama com pulsos + abas deslizantes + ícones reais) */}
         <section id="stack" className="section">
           <div className="wrap">
-            <div className="section-head">
-              <p className="eyebrow">{copy.stack.eyebrow}</p>
-              <h2 className="heading">{copy.stack.heading}</h2>
+            <div className="section-top-bar">
+              <RevealBlock className="section-head section-head-left">
+                <p className="eyebrow">{copy.stack.eyebrow}</p>
+                <h2 className="heading">{copy.stack.heading}</h2>
+              </RevealBlock>
+
+              <SlidingTabs
+                items={FILTER_LABELS[lang].stack}
+                activeId={stackFilter}
+                onChange={setStackFilter}
+                ariaLabel={lang === 'pt' ? 'Filtrar stack' : 'Filter stack'}
+              />
             </div>
 
-            <div className="chip-cloud">
-              {STACK_ITEMS[lang].map((item) => (
-                <span key={item} className="chip">
-                  {item}
+            <RevealBlock variant="visual" className="diagram-wrap">
+              <StackDiagram lang={lang} />
+            </RevealBlock>
+
+            <div key={`stack-${stackFilter}-${lang}`} className="chip-cloud">
+              {filteredStack.map((item, idx) => (
+                <span
+                  key={item}
+                  className="chip chip-enter"
+                  style={{ '--ci': idx }}
+                >
+                  <TechBadgeIcon name={item} />
+                  <span>{item}</span>
                 </span>
               ))}
             </div>
 
-            <div className="db-note">
+            <RevealBlock className="db-note" delay={60}>
               <span className="db-pill">{copy.stack.dbNoteLabel}</span>
               <p>{copy.stack.dbNoteText}</p>
-            </div>
+            </RevealBlock>
           </div>
         </section>
 
-        {/* 4. Journey */}
-        <section id="journey" className="section">
+        {/* 4. Journey (Timeline com linha de progresso no scroll + entrada/saída por item) */}
+        <section id="journey" ref={journeyRef} className="section section-alt">
           <div className="wrap">
-            <div className="section-head">
+            <RevealBlock className="section-head section-head-left">
               <p className="eyebrow">{copy.journey.eyebrow}</p>
               <h2 className="heading">{copy.journey.heading}</h2>
-            </div>
+            </RevealBlock>
 
-            <div className="timeline">
-              {copy.journey.items.map((step) => (
-                <article key={step.title} className="timeline-item">
+            <div
+              className="timeline"
+              style={{ '--tl-progress': journeyProgress.toFixed(3) }}
+            >
+              <div className="timeline-track" aria-hidden="true">
+                <div className="timeline-fill" />
+              </div>
+
+              {copy.journey.items.map((step, idx) => (
+                <RevealBlock
+                  key={step.title}
+                  as="article"
+                  className="timeline-item"
+                  delay={idx * 45}
+                >
                   <div className="timeline-badge" aria-hidden="true">
                     {step.badge}
                   </div>
@@ -287,75 +582,98 @@ export default function App() {
                     <p className="timeline-org">{step.org}</p>
                     <p className="timeline-desc">{step.desc}</p>
                   </div>
-                </article>
+                </RevealBlock>
               ))}
             </div>
           </div>
         </section>
 
-        {/* 5. Projects */}
+        {/* 5. Projects (Abas deslizantes + previews visuais com entrada/saída + zoom 1.03) */}
         <section id="projects" className="section">
           <div className="wrap">
-            <div className="section-head">
-              <p className="eyebrow">{copy.projects.eyebrow}</p>
-              <h2 className="heading">{copy.projects.heading}</h2>
+            <div className="section-top-bar">
+              <RevealBlock className="section-head section-head-left">
+                <p className="eyebrow">{copy.projects.eyebrow}</p>
+                <h2 className="heading">{copy.projects.heading}</h2>
+              </RevealBlock>
+
+              <SlidingTabs
+                items={FILTER_LABELS[lang].projects}
+                activeId={projectFilter}
+                onChange={setProjectFilter}
+                ariaLabel={lang === 'pt' ? 'Filtrar projetos' : 'Filter projects'}
+              />
             </div>
 
-            <div className="grid-2">
-              {copy.projects.items.map((project) => (
-                <a
+            <div key={`proj-${projectFilter}-${lang}`} className="grid-2">
+              {filteredProjects.map((project, idx) => (
+                <RevealBlock
                   key={project.num}
+                  as="a"
+                  variant="visual"
+                  delay={idx * 55}
                   href={project.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="card"
+                  className="card card-project"
                 >
-                  <div className="project-top">
-                    <div className="project-meta">
-                      <span className="project-num">{project.num}</span>
-                      <span className="project-badge">{project.badge}</span>
-                    </div>
-                    <span className="card-arrow" aria-hidden="true">
-                      ↗
-                    </span>
-                  </div>
-                  <h3 className="card-title">{project.title}</h3>
-                  <p className="card-desc">{project.desc}</p>
-                  <div className="tag-row">
-                    {project.tags.map((tag) => (
-                      <span key={tag} className="tag">
-                        {tag}
+                  <ProjectVisual num={project.num} />
+
+                  <div className="card-project-body">
+                    <div className="project-top">
+                      <div className="project-meta">
+                        <span className="project-num">{project.num}</span>
+                        <span className="project-badge">{project.badge}</span>
+                      </div>
+                      <span className="card-arrow" aria-hidden="true">
+                        <ArrowUpRightIcon />
                       </span>
-                    ))}
+                    </div>
+                    <h3 className="card-title">{project.title}</h3>
+                    <p className="card-desc">{project.desc}</p>
+                    <div className="tag-row">
+                      {project.tags.map((tag) => (
+                        <span key={tag} className="tag">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </a>
+                </RevealBlock>
               ))}
             </div>
 
-            <div className="section-foot-cta">
+            <RevealBlock className="section-foot-cta">
               <a
                 href={LINKS.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn"
               >
-                {copy.projects.repoCta} ↗
+                <span>{copy.projects.repoCta}</span>
+                <ArrowUpRightIcon />
               </a>
-            </div>
+            </RevealBlock>
           </div>
         </section>
 
         {/* 6. Certificates & Ongoing Study */}
-        <section id="certs" className="section">
+        <section id="certs" className="section section-alt">
           <div className="wrap">
-            <div className="section-head">
+            <RevealBlock className="section-head section-head-left">
               <p className="eyebrow">{copy.certs.eyebrow}</p>
               <h2 className="heading">{copy.certs.heading}</h2>
-            </div>
+            </RevealBlock>
 
             <div className="cert-grid">
-              {copy.certs.items.map((cert) => (
-                <article key={cert.title} className="cert-card">
+              {copy.certs.items.map((cert, idx) => (
+                <RevealBlock
+                  key={cert.title}
+                  as="article"
+                  variant="visual"
+                  delay={idx * 70}
+                  className="cert-card"
+                >
                   <div className="cert-top">
                     <span className="cert-issuer">{cert.issuer}</span>
                     <span className="cert-pill">{cert.tag}</span>
@@ -363,11 +681,11 @@ export default function App() {
                   <h3 className="cert-title">{cert.title}</h3>
                   <p className="cert-meta">{cert.meta}</p>
                   <p className="cert-desc">{cert.desc}</p>
-                </article>
+                </RevealBlock>
               ))}
             </div>
 
-            <div className="ongoing-box">
+            <RevealBlock className="ongoing-box" delay={60}>
               <p className="ongoing-eyebrow">{copy.certs.ongoingEyebrow}</p>
               <div className="ongoing-grid">
                 {copy.certs.ongoingItems.map((item) => (
@@ -377,61 +695,76 @@ export default function App() {
                   </div>
                 ))}
               </div>
-            </div>
+            </RevealBlock>
           </div>
         </section>
 
         {/* 7. Goals */}
         <section id="goals" className="section">
           <div className="wrap">
-            <div className="section-head">
+            <RevealBlock className="section-head section-head-left">
               <p className="eyebrow">{copy.goals.eyebrow}</p>
               <h2 className="heading">{copy.goals.heading}</h2>
-            </div>
+            </RevealBlock>
 
             <div className="grid-2">
-              {copy.goals.items.map((goal) => (
-                <article key={goal.title} className="card">
+              {copy.goals.items.map((goal, idx) => (
+                <RevealBlock
+                  key={goal.title}
+                  as="article"
+                  delay={idx * 50}
+                  className="card card-goal"
+                >
                   <span className="goal-pill">{goal.tag}</span>
                   <h3 className="card-title">{goal.title}</h3>
                   <p className="card-desc">{goal.desc}</p>
-                </article>
+                </RevealBlock>
               ))}
             </div>
           </div>
         </section>
 
         {/* 8. Contact */}
-        <section id="contact" className="section">
+        <section id="contact" className="section section-alt section-contact">
           <div className="wrap contact-inner">
-            <p className="eyebrow">{copy.contact.eyebrow}</p>
-            <h2 className="heading">{copy.contact.heading}</h2>
-            <p className="contact-sub">{copy.contact.subtitle}</p>
+            <RevealBlock>
+              <p className="eyebrow">{copy.contact.eyebrow}</p>
+              <h2 className="heading">{copy.contact.heading}</h2>
+              <p className="contact-sub">{copy.contact.subtitle}</p>
+            </RevealBlock>
 
-            <div className="cta-row">
+            <RevealBlock className="cta-row cta-row-center" delay={70}>
               <a
                 href={LINKS.gmailCompose}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary"
               >
-                {copy.contact.ctaEmail}
+                <span>{copy.contact.ctaEmail}</span>
+                <ArrowUpRightIcon />
               </a>
+              <button
+                type="button"
+                className={`btn${copiedContact ? ' is-copied-btn' : ''}`}
+                onClick={handleCopyContact}
+              >
+                {copiedContact ? <CheckIcon /> : <CopyIcon />}
+                <span>
+                  {copiedContact
+                    ? lang === 'pt'
+                      ? 'E-mail copiado'
+                      : 'E-mail copied'
+                    : LINKS.email}
+                </span>
+              </button>
               <a
                 href={LINKS.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn"
               >
-                LinkedIn ↗
-              </a>
-              <a
-                href={LINKS.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn"
-              >
-                Instagram ↗
+                <span>LinkedIn</span>
+                <ArrowUpRightIcon />
               </a>
               <a
                 href={LINKS.github}
@@ -439,9 +772,10 @@ export default function App() {
                 rel="noopener noreferrer"
                 className="btn"
               >
-                GitHub ↗
+                <span>GitHub</span>
+                <ArrowUpRightIcon />
               </a>
-            </div>
+            </RevealBlock>
 
             <p className="copyright">{copy.contact.footer}</p>
           </div>
