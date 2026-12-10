@@ -47,6 +47,7 @@ const STACK_CATEGORY_MAP = {
   Obsidian: 'core',
   Maestri: 'core',
   MCPs: 'core',
+  n8n: 'core',
   Context7: 'core',
   Playwright: 'web',
   Vercel: 'web',

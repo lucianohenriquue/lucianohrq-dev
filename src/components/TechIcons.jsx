@@ -256,6 +256,24 @@ export function TechBadgeIcon({ name }) {
     );
   }
 
+  if (key.includes('n8n')) {
+    return (
+      <svg className="tech-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M6.5 12h4.5m0 0c1.5 0 2-3 3.5-3h2.5m-6 3c1.5 0 2 3 3.5 3h2.5"
+          fill="none"
+          stroke="#EA4B71"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <circle cx="5" cy="12" r="2.2" fill="#EA4B71" />
+        <circle cx="11.5" cy="12" r="2.2" fill="#EA4B71" />
+        <circle cx="18.5" cy="9" r="2.2" fill="#FF6D5A" />
+        <circle cx="18.5" cy="15" r="2.2" fill="#FF6D5A" />
+      </svg>
+    );
+  }
+
   if (key.includes('playwright')) {
     return (
       <svg className="tech-ico" viewBox="0 0 24 24" aria-hidden="true">
