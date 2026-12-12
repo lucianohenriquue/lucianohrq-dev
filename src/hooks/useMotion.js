@@ -10,7 +10,7 @@ export function usePrefersReducedMotion() {
   });
 
   useEffect(() => {
-    if (!window.matchMedia) return;
+    if (!window.matchMedia) return undefined;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onChange = (e) => setReduced(e.matches);
     mq.addEventListener('change', onChange);
@@ -21,10 +21,14 @@ export function usePrefersReducedMotion() {
 }
 
 /**
- * Controla animação de entrada e saída de elementos conforme entram e saem
- * da viewport no scroll. Mantém o elemento sempre visível em reduced-motion.
+ * Revela blocos suavemente quando entram na viewport (once = true por padrão
+ * para leitura estável e sem piscar ao rolar de volta).
  */
-export function useScrollPresence({ threshold = 0.14, rootMargin = '-4% 0px -6% 0px' } = {}) {
+export function useScrollPresence({
+  threshold = 0.12,
+  rootMargin = '0px 0px -6% 0px',
+  once = true,
+} = {}) {
   const ref = useRef(null);
   const reduced = usePrefersReducedMotion();
   const [visible, setVisible] = useState(reduced);
@@ -32,19 +36,24 @@ export function useScrollPresence({ threshold = 0.14, rootMargin = '-4% 0px -6% 
   useEffect(() => {
     if (reduced) {
       setVisible(true);
-      return;
+      return undefined;
     }
 
     const node = ref.current;
     if (!node || typeof IntersectionObserver === 'undefined') {
       setVisible(true);
-      return;
+      return undefined;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          setVisible(entry.isIntersecting);
+          if (entry.isIntersecting) {
+            setVisible(true);
+            if (once) observer.unobserve(entry.target);
+          } else if (!once) {
+            setVisible(false);
+          }
         });
       },
       { threshold, rootMargin }
@@ -52,14 +61,13 @@ export function useScrollPresence({ threshold = 0.14, rootMargin = '-4% 0px -6% 
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [reduced, threshold, rootMargin]);
+  }, [reduced, threshold, rootMargin, once]);
 
   return [ref, visible];
 }
 
 /**
- * Calcula progresso [0..1] de uma seção durante o scroll para o momento
- * word-highlight e a trilha progressiva da timeline.
+ * Calcula progresso [0..1] de uma seção durante o scroll (word-highlight e trilha).
  */
 export function useSectionProgress(ref) {
   const reduced = usePrefersReducedMotion();
@@ -68,7 +76,7 @@ export function useSectionProgress(ref) {
   useEffect(() => {
     if (reduced) {
       setProgress(1);
-      return;
+      return undefined;
     }
 
     let rafId = 0;
@@ -79,9 +87,9 @@ export function useSectionProgress(ref) {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      const start = vh * 0.88;
-      const end = vh * 0.28;
-      const total = start - end + rect.height * 0.55;
+      const start = vh * 0.9;
+      const end = vh * 0.25;
+      const total = start - end + rect.height * 0.45;
       const raw = (start - rect.top) / Math.max(total, 1);
       const clamped = Math.max(0, Math.min(1, raw));
       setProgress(clamped);
@@ -111,18 +119,21 @@ export function useActiveSection(sectionIds) {
   const [active, setActive] = useState('');
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
+    if (typeof IntersectionObserver === 'undefined') return undefined;
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter(Boolean);
-    if (!elements.length) return;
+    if (!elements.length) return undefined;
 
     const ratios = new Map();
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+          ratios.set(
+            entry.target.id,
+            entry.isIntersecting ? entry.intersectionRatio : 0
+          );
         });
         let bestId = '';
         let bestRatio = 0;
@@ -134,7 +145,7 @@ export function useActiveSection(sectionIds) {
         });
         if (bestId) setActive(bestId);
       },
-      { threshold: [0.15, 0.35, 0.6], rootMargin: '-12% 0px -35% 0px' }
+      { threshold: [0.15, 0.35, 0.6], rootMargin: '-14% 0px -38% 0px' }
     );
 
     elements.forEach((el) => observer.observe(el));

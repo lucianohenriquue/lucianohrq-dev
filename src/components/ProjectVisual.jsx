@@ -1,135 +1,160 @@
 /**
- * Previews visuais técnicos exclusivos por projeto (sem fotos stock genéricas).
- * Cada frame suporta entrada/saída via clip-path + scale e zoom 1.03 no hover do card.
+ * Previews visuais técnicos por ID estável de projeto, com destaques em verde esmeralda.
  */
-export default function ProjectVisual({ num }) {
-  if (num === '01') {
-    // Futequebra 5v5: campo tático + vetores de predição/rollback
+export default function ProjectVisual({ id }) {
+  if (id === 'laic') {
+    // Pesquisa LAIC — malha geoespacial + clusters de vulnerabilidade
     return (
       <div className="proj-frame" aria-hidden="true">
-        <svg className="proj-art" viewBox="0 0 420 150" fill="none">
-          <rect width="420" height="150" className="pv-bg" />
-          <rect x="26" y="18" width="368" height="114" rx="10" className="pv-stroke" />
-          <line x1="210" y1="18" x2="210" y2="132" className="pv-stroke" />
-          <circle cx="210" cy="75" r="24" className="pv-stroke" />
-          <rect x="26" y="45" width="42" height="60" className="pv-stroke" />
-          <rect x="352" y="45" width="42" height="60" className="pv-stroke" />
-          {/* Vetor de rollback / predição */}
-          <path
-            d="M115 92 Q 175 44, 245 64 T 325 56"
-            className="pv-accent-dashed"
-          />
-          <circle cx="115" cy="92" r="6" className="pv-dot-accent" />
-          <circle cx="164" cy="54" r="5" className="pv-dot-muted" />
-          <circle cx="245" cy="64" r="6" className="pv-dot-accent" />
-          <circle cx="288" cy="98" r="5" className="pv-dot-muted" />
-          <circle cx="325" cy="56" r="4.5" className="pv-dot-head" />
-          <text x="36" y="34" className="pv-tag">TICK 60HZ · ROLLBACK</text>
+        <svg className="proj-art" viewBox="0 0 420 230" fill="none">
+          <rect width="420" height="230" fill="#09090b" />
+          {[46, 92, 138, 184].map((y) => (
+            <line key={y} x1="24" y1={y} x2="396" y2={y} className="pv-grid" />
+          ))}
+          {[82, 164, 246, 328].map((x) => (
+            <line key={x} x1={x} y1="24" x2={x} y2="206" className="pv-grid" />
+          ))}
+          <circle cx="144" cy="126" r="42" className="pv-fill-accent" />
+          <circle cx="144" cy="126" r="18" className="pv-stroke-accent" />
+          <circle cx="144" cy="126" r="5" className="pv-dot-accent" />
+
+          <circle cx="274" cy="96" r="52" className="pv-fill-soft" />
+          <circle cx="274" cy="96" r="24" className="pv-accent-dashed" />
+          <circle cx="274" cy="96" r="5.5" className="pv-dot-white" />
+
+          <circle cx="328" cy="158" r="18" className="pv-stroke" />
+          <circle cx="328" cy="158" r="4" className="pv-dot-accent" />
+
+          <rect x="28" y="26" width="142" height="20" rx="6" className="pv-pill" />
+          <text x="38" y="39" className="pv-tag">LAIC · GEO CLUSTERING</text>
+          <text x="392" y="206" textAnchor="end" className="pv-mono-dim">SAÚDE PÚBLICA · IA APLICADA</text>
         </svg>
       </div>
     );
   }
 
-  if (num === '02') {
-    // Besta Feras: topografia 3D / ecossistema / shader toon
+  if (id === 'second-brain') {
+    // Segundo Cérebro & Multiagentes: grafo neural hub-and-spoke
     return (
       <div className="proj-frame" aria-hidden="true">
-        <svg className="proj-art" viewBox="0 0 420 150" fill="none">
-          <rect width="420" height="150" className="pv-bg" />
-          <path d="M0 118 Q 75 74, 155 102 T 315 86 T 420 108 L 420 150 L 0 150 Z" className="pv-fill-soft" />
-          <path d="M0 104 Q 95 48, 195 88 T 420 72" className="pv-stroke" />
-          <path d="M0 126 Q 115 82, 230 112 T 420 96" className="pv-accent-line" />
-          {/* Bandos MultiMesh */}
-          <polygon points="145,56 154,60 147,64" className="pv-dot-accent" />
-          <polygon points="165,48 174,52 167,56" className="pv-dot-accent" />
-          <polygon points="182,60 191,64 184,68" className="pv-dot-accent" />
-          <circle cx="315" cy="44" r="14" className="pv-stroke" />
-          <circle cx="315" cy="44" r="6" className="pv-dot-accent" />
-          <text x="26" y="30" className="pv-tag">MULTIMESH · TOON GLSL</text>
+        <svg className="proj-art" viewBox="0 0 420 230" fill="none">
+          <defs>
+            <radialGradient id="g04" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stopColor="#0f231c" />
+              <stop offset="100%" stopColor="#09090b" />
+            </radialGradient>
+          </defs>
+          <rect width="420" height="230" fill="url(#g04)" />
+          <line x1="210" y1="116" x2="96" y2="72" className="pv-stroke" />
+          <line x1="210" y1="116" x2="104" y2="166" className="pv-stroke" />
+          <line x1="210" y1="116" x2="324" y2="70" className="pv-stroke-accent" />
+          <line x1="210" y1="116" x2="324" y2="166" className="pv-stroke" />
+          <circle cx="210" cy="116" r="32" className="pv-fill-accent" />
+          <circle cx="210" cy="116" r="32" className="pv-stroke-accent" />
+          <circle cx="210" cy="116" r="7" className="pv-dot-accent" />
+          <rect x="44" y="56" width="84" height="32" rx="9" className="pv-node-box" />
+          <rect x="52" y="150" width="84" height="32" rx="9" className="pv-node-box" />
+          <rect x="288" y="54" width="88" height="32" rx="9" className="pv-node-box-hi" />
+          <rect x="288" y="150" width="88" height="32" rx="9" className="pv-node-box" />
+          <text x="86" y="76" textAnchor="middle" className="pv-tag">OBSIDIAN</text>
+          <text x="94" y="170" textAnchor="middle" className="pv-tag">SKILLS</text>
+          <text x="332" y="74" textAnchor="middle" className="pv-tag-dark">MCP HUB</text>
+          <text x="332" y="170" textAnchor="middle" className="pv-tag">AGENTS</text>
+          <text x="210" y="210" textAnchor="middle" className="pv-mono-dim">ORQUESTRAÇÃO MULTIAGENTE · CLI</text>
         </svg>
       </div>
     );
   }
 
-  if (num === '03') {
-    // Cortex Studio: waveform de picos + recorte 9:16
+  if (id === 'cortex') {
+    // Cortex Studio: editor de cortes 9:16 + espectro de áudio com picos destacados
     return (
       <div className="proj-frame" aria-hidden="true">
-        <svg className="proj-art" viewBox="0 0 420 150" fill="none">
-          <rect width="420" height="150" className="pv-bg" />
-          {/* Barras de áudio / detecção de picos */}
+        <svg className="proj-art" viewBox="0 0 420 230" fill="none">
+          <rect width="420" height="230" fill="#0a0a0c" />
+          <rect x="24" y="24" width="372" height="182" rx="14" className="pv-window" />
+          <circle cx="42" cy="40" r="3" fill="#10b981" />
+          <circle cx="53" cy="40" r="3" fill="rgba(255,255,255,0.22)" />
+          <circle cx="64" cy="40" r="3" fill="rgba(255,255,255,0.12)" />
+          <line x1="24" y1="54" x2="396" y2="54" className="pv-stroke" />
           {[
-            26, 40, 22, 54, 72, 36, 28, 86, 102, 64, 42, 30, 78, 92, 46, 32, 58, 38,
+            28, 44, 24, 58, 84, 38, 30, 96, 114, 70, 44, 32, 86, 102, 52, 34, 62, 40,
           ].map((h, i) => (
             <rect
               key={i}
-              x={28 + i * 14}
-              y={116 - h * 0.72}
-              width="7"
-              height={h * 0.72}
-              rx="3.5"
-              className={h > 70 ? 'pv-dot-accent' : 'pv-bar-muted'}
+              x={40 + i * 13}
+              y={174 - h * 0.85}
+              width="6.5"
+              height={h * 0.85}
+              rx="3"
+              className={h > 78 ? 'pv-dot-accent' : 'pv-bar-muted'}
             />
           ))}
-          {/* Frame de recorte vertical */}
-          <rect x="312" y="24" width="76" height="102" rx="10" className="pv-accent-line" />
-          <rect x="334" y="42" width="32" height="32" rx="8" className="pv-stroke" />
-          <line x1="326" y1="98" x2="374" y2="98" className="pv-accent-line" />
-          <line x1="334" y1="108" x2="366" y2="108" className="pv-stroke" />
-          <text x="28" y="28" className="pv-tag">PEAK DETECT · FFMPEG</text>
+          <rect x="296" y="68" width="82" height="122" rx="10" className="pv-stroke-accent" />
+          <rect x="319" y="88" width="36" height="36" rx="8" className="pv-accent-dashed" />
+          <line x1="312" y1="154" x2="362" y2="154" className="pv-stroke-bright" />
+          <line x1="322" y1="166" x2="352" y2="166" className="pv-stroke" />
+          <text x="80" y="43" className="pv-tag">PEAK DETECT · FFMPEG PIPELINE</text>
         </svg>
       </div>
     );
   }
 
-  if (num === '04') {
-    // Segundo Cérebro & Multiagentes: grafo hub-and-spoke MCP
+  if (id === 'futequebra') {
+    // Futequebra 5v5: campo tático dark + telemetria de rollback 60Hz
     return (
       <div className="proj-frame" aria-hidden="true">
-        <svg className="proj-art" viewBox="0 0 420 150" fill="none">
-          <rect width="420" height="150" className="pv-bg" />
-          <line x1="210" y1="76" x2="96" y2="48" className="pv-stroke" />
-          <line x1="210" y1="76" x2="106" y2="114" className="pv-stroke" />
-          <line x1="210" y1="76" x2="322" y2="46" className="pv-accent-line" />
-          <line x1="210" y1="76" x2="326" y2="112" className="pv-stroke" />
-          <circle cx="210" cy="76" r="22" className="pv-fill-soft" />
-          <circle cx="210" cy="76" r="22" className="pv-accent-line" />
-          <circle cx="210" cy="76" r="6" className="pv-dot-accent" />
-          <rect x="52" y="34" width="66" height="26" rx="8" className="pv-node-box" />
-          <rect x="64" y="100" width="66" height="26" rx="8" className="pv-node-box" />
-          <rect x="298" y="32" width="76" height="26" rx="8" className="pv-node-box" />
-          <rect x="298" y="98" width="76" height="26" rx="8" className="pv-node-box" />
-          <text x="85" y="51" textAnchor="middle" className="pv-tag">VAULT</text>
-          <text x="97" y="117" textAnchor="middle" className="pv-tag">SKILLS</text>
-          <text x="336" y="49" textAnchor="middle" className="pv-tag">MCP</text>
-          <text x="336" y="115" textAnchor="middle" className="pv-tag">AGENTS</text>
+        <svg className="proj-art" viewBox="0 0 420 230" fill="none">
+          <defs>
+            <radialGradient id="g01" cx="72%" cy="30%" r="65%">
+              <stop offset="0%" stopColor="#0e221b" />
+              <stop offset="100%" stopColor="#09090b" />
+            </radialGradient>
+          </defs>
+          <rect width="420" height="230" fill="url(#g01)" />
+          <rect x="28" y="34" width="364" height="162" rx="14" className="pv-stroke-bright" />
+          <line x1="210" y1="34" x2="210" y2="196" className="pv-stroke" />
+          <circle cx="210" cy="115" r="32" className="pv-stroke" />
+          <rect x="28" y="72" width="46" height="86" className="pv-stroke" />
+          <rect x="346" y="72" width="46" height="86" className="pv-stroke" />
+          <path d="M96 144 Q 168 68, 250 102 T 338 86" className="pv-accent-dashed" />
+          <circle cx="96" cy="144" r="7" className="pv-dot-accent" />
+          <circle cx="152" cy="84" r="5" className="pv-dot-muted" />
+          <circle cx="250" cy="102" r="7" className="pv-dot-accent" />
+          <circle cx="294" cy="148" r="5" className="pv-dot-muted" />
+          <circle cx="338" cy="86" r="5.5" className="pv-dot-white" />
+          <rect x="40" y="46" width="128" height="20" rx="6" className="pv-pill" />
+          <text x="50" y="59" className="pv-tag">TICK 60HZ · ROLLBACK</text>
+          <text x="378" y="184" textAnchor="end" className="pv-mono-dim">C# 12 / LITENETLIB</text>
         </svg>
       </div>
     );
   }
 
-  // 05: Pesquisa LAIC — mapa de vulnerabilidade e clusters
+  // besta-feras: relevo 3D + bandos MultiMesh
   return (
     <div className="proj-frame" aria-hidden="true">
-      <svg className="proj-art" viewBox="0 0 420 150" fill="none">
-        <rect width="420" height="150" className="pv-bg" />
-        {/* Grade de coordenadas */}
-        {[35, 75, 115].map((y) => (
-          <line key={y} x1="24" y1={y} x2="396" y2={y} className="pv-grid" />
-        ))}
-        {[90, 170, 250, 330].map((x) => (
-          <line key={x} x1={x} y1="18" x2={x} y2="132" className="pv-grid" />
-        ))}
-        {/* Clusters de vulnerabilidade */}
-        <circle cx="140" cy="82" r="28" className="pv-fill-soft" />
-        <circle cx="140" cy="82" r="12" className="pv-accent-line" />
-        <circle cx="140" cy="82" r="4" className="pv-dot-accent" />
-        <circle cx="268" cy="64" r="34" className="pv-fill-soft" />
-        <circle cx="268" cy="64" r="16" className="pv-accent-dashed" />
-        <circle cx="268" cy="64" r="4.5" className="pv-dot-accent" />
-        <circle cx="322" cy="102" r="14" className="pv-stroke" />
-        <circle cx="322" cy="102" r="3.5" className="pv-dot-head" />
-        <text x="28" y="30" className="pv-tag">LAIC · GEO CLUSTERING</text>
+      <svg className="proj-art" viewBox="0 0 420 230" fill="none">
+        <defs>
+          <linearGradient id="g02" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#121e1a" />
+            <stop offset="100%" stopColor="#08080a" />
+          </linearGradient>
+        </defs>
+        <rect width="420" height="230" fill="url(#g02)" />
+        <circle cx="326" cy="68" r="34" fill="rgba(16,185,129,0.08)" />
+        <circle cx="326" cy="68" r="16" className="pv-stroke-accent" />
+        <circle cx="326" cy="68" r="6" className="pv-dot-accent" />
+        <path d="M0 156 Q 92 98, 194 134 T 420 112 L 420 230 L 0 230 Z" className="pv-fill-accent" />
+        <path d="M0 144 Q 98 76, 206 122 T 420 100" className="pv-stroke-accent" />
+        <path d="M0 176 Q 118 124, 240 160 T 420 142" className="pv-stroke" />
+        <polygon points="122,94 136,99 125,105" className="pv-dot-accent" />
+        <polygon points="148,80 162,85 151,91" className="pv-dot-accent" />
+        <polygon points="168,98 182,103 171,109" className="pv-dot-white" />
+        <polygon points="196,86 208,90 199,95" className="pv-dot-muted" />
+        <rect x="28" y="26" width="140" height="20" rx="6" className="pv-pill" />
+        <text x="38" y="39" className="pv-tag">MULTIMESH · TOON GLSL</text>
+        <text x="392" y="206" textAnchor="end" className="pv-mono-dim">GODOT 4 / BLENDER 3D</text>
       </svg>
     </div>
   );
